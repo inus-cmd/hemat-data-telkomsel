@@ -20,6 +20,7 @@ jobs:
       - name: Install & Build
         run: |
           npm install
+          npx @capacitor/cli init "Hemat Data Telkomsel" com.inus.hematdata --web-dir=www
           npx @capacitor/cli add android
           npx @capacitor/cli sync android
           cd android
