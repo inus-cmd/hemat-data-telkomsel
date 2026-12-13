@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hemat Data Telkomsel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e8eefc;font-family:system-ui,Arial,sans-serif;font-size:12px}
+a{color:#ffb020}header{padding:16px;background:#101a33;border-bottom:2px solid #ff7a00}h1{margin:0;font-size:18px;font-weight:600}h1 span{color:#ff7a00}
+h2{font-size:13px;font-weight:600;margin:18px 0 8px;color:#ffb020}h3{font-size:12px;margin:10px 0 6px}
+.wrap{max-width:520px;margin:0 auto;padding:0 12px 40px}.card{background:#162243;border:1px solid #26355a;border-radius:14px;padding:12px;margin-bottom:12px}
+label{display:block;margin:8px 0 3px;color:#b9c6e2}input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #2c3f68;background:#0e1830;color:#fff;font-size:13px}
+input[type=range]{padding:0}.row{display:flex;gap:8px}.row>*{flex:1}
+button{border:0;border-radius:9px;padding:11px 10px;font-weight:600;cursor:pointer;background:#ff7a00;color:#10131a;width:100%;margin-top:8px}
+button.ghost{background:#26355a;color:#fff}button.red{background:#ef4444;color:#fff}button.green{background:#22c55e;color:#06210f}
+.big{font-size:28px;font-weight:700}.muted{color:#a8b6d6}.ok{color:#22c55e}.warn{color:#ffb020}.danger{color:#ff6b6b}
+.bar{height:12px;background:#0e1830;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:#ff7a00}
+.pill{display:inline-block;padding:5px 10px;border-radius:99px;background:#26355a}.preset{display:flex;gap:6px;flex-wrap:wrap}.preset button{width:auto;padding:8px 10px;background:#26355a;color:#fff;margin:0}
+table{width:100%;border-collapse:collapse;margin-top:8px}td,th{border:1px solid #26355a;padding:7px;text-align:left}.note{background:#1a2a12;border:1px solid #3a5a1a;padding:10px;border-radius:10px}.alert{background:#3a1414;border:1px solid #ff6b6b;padding:10px;border-radius:10px;display:none}
+</style></head><body><header><h1>HEMAT DATA <span>TELKOMSEL</span></h1><div class="muted">Keran Data • Hotspot • Auto Stop</div></header>
+<div class="wrap">
+
+<div class="card"><h2>💾 RINGKASAN KUOTA</h2>
+<div class="row"><div><label>Kuota total (GB)</label><input id="kuota" type="number" value="20"></div><div><label>Sisa hari</label><input id="hari" type="number" value="20"></div></div>
+<label>Terpakai hari ini (MB)</label><input id="pakai" type="number" value="350">
+<button onclick="hitung()">Hitung Jatah Aman</button>
+<div id="hasil" style="margin-top:10px"></div>
+<div class="bar"><i id="barKuota" style="width:20%"></i></div><div class="muted" id="barTxt">Pemakaian hari ini: 350 MB</div>
+</div>
+
+<div class="card"><h2>🚰 KERAN DATA - HP SENDIRI</h2>
+<div class="muted">Panel ini pengatur & pengingat. Keran beneran aktif lewat Setting HP / aplikasi firewall.</div>
+<div class="big" id="keranVal">1000 KB/detik</div><div id="keranStatus" class="pill">TERBUKA PENUH</div>
+<input id="keran" type="range" min="0" max="2000" step="10" value="1000" oninput="setKeran(this.value)">
+<div class="preset"><button onclick="setKeran(0)">STOP</button><button onclick="setKeran(100)">100KB</button><button onclick="setKeran(256)">256KB</button><button onclick="setKeran(512)">512KB</button><button onclick="setKeran(1000)">1MB</button><button onclick="setKeran(2000)">FULL</button></div>
+<div style="margin-top:8px" id="estimasi"></div>
+<div class="row"><button class="green" onclick="setKeran(2000)">Buka Penuh</button><button onclick="setKeran(100)">Kecilkan ke 100KB</button><button class="red" onclick="setKeran(0)">STOP Data</button></div>
+</div>
+
+<div class="card"><h2>📶 KERAN DATA HOTSPOT</h2>
+<div class="muted">Kontrol untuk yang numpang hotspot dari HP kamu.</div>
+<label>Keran Utama Hotspot (KB/detik)</label><input id="hotKeran" type="range" min="0" max="2000" step="10" value="512" oninput="setHot(this.value)">
+<div class="big" id="hotVal">512 KB/detik</div><div id="hotStatus" class="pill">DIKECILKAN</div>
+<div class="preset"><button onclick="setHot(0)">STOP</button><button onclick="setHot(100)">100KB</button><button onclick="setHot(256)">256KB</button><button onclick="setHot(512)">512KB</button><button onclick="setHot(1000)">1MB</button><button onclick="setHot(2000)">FULL</button></div>
+<div class="row"><div><label>Batas sesi hotspot (MB)</label><input id="batasSesi" type="number" value="500"></div><div><label>Timer auto-mati (menit)</label><select id="timer"><option>30</option><option selected>60</option><option>120</option></select></div></div>
+<div class="row"><button class="green" onclick="mulaiHot()">▶ Mulai Sesi Hotspot</button><button class="red" onclick="stopHot()">⏹ Stop Semua</button></div>
+<div id="sesiInfo" class="muted" style="margin-top:8px">Sesi belum dimulai.</div>
+
+<h3>Perangkat yang Numpang</h3>
+<div id="devices"></div>
+<div class="row"><div><label>Nama perangkat baru</label><input id="newDev" placeholder="Contoh: HP Teman"></div><div><label>Jatah (MB)</label><input id="newJatah" type="number" value="200"></div></div>
+<button class="ghost" onclick="addDev()">+ Tambah Perangkat</button>
+</div>
+
+<div class="card"><h2>🛑 AUTO STOP</h2>
+<button id="autoBtn" class="green" onclick="toggleAuto()">AUTO STOP: AKTIF</button>
+<div class="note" style="margin-top:10px"><label><input type="checkbox" checked> Jika 1 perangkat pakai lebih dari <b>200 MB</b> dalam <b>10 menit</b> → STOP perangkat itu</label>
+<label><input type="checkbox" checked> Jika total hotspot sudah <b>90%</b> dari batas sesi → STOP semua</label>
+<label><input type="checkbox" checked> Jika kecepatan total &gt; <b>1000 KB/detik</b> selama <b>5 menit</b> → KECILKAN semua ke 100KB</label></div>
+<div id="autoAlert" class="alert">⛔ AUTO STOP AKTIF - Perangkat dihentikan karena pemakaian melonjak.</div>
+<button class="ghost" onclick="testAuto()">Test Auto Stop (Simulasi)</button>
+<h3>Log Auto Stop</h3><table><thead><tr><th>Waktu</th><th>Perangkat</th><th>Alasan</th><th>Aksi</th></tr></thead><tbody id="logBody"><tr><td colspan="4" class="muted">Belum ada log.</td></tr></tbody></table>
+<button class="ghost" onclick="clearLog()">Hapus Log</button>
+</div>
+
+<div class="card"><h2>📝 CATAT PEMAKAIAN</h2>
+<div class="row"><div><label>Aplikasi</label><select id="app"><option>YouTube</option><option>TikTok</option><option>Instagram</option><option>WhatsApp</option><option>Game</option><option>Lainnya</option></select></div><div><label>Jumlah (MB)</label><input id="jml" type="number" value="100"></div></div>
+<div class="row"><div><label>Jenis</label><select id="jenis"><option>Hotspot</option><option>Pribadi</option></select></div><div><label>&nbsp;</label><button onclick="catat()">+ Catat</button></div></div>
+<table><thead><tr><th>Aplikasi</th><th>Jenis</th><th>MB</th><th></th></tr></thead><tbody id="riwayat"></tbody></table>
+<div style="margin-top:8px">Total tercatat: <b id="totalCatat">0 MB</b></div>
+</div>
+
+<div class="card"><h2>⚙️ PANDUAN KERAN BENERAN DI HP</h2>
+<p><b>1. Setting HP Android:</b> Pengaturan → Jaringan → Penghemat Data ON → Set Peringatan & Batas Data → Hotspot max 1-2 perangkat + mati otomatis.</p>
+<p><b>2. Aplikasi Firewall:</b> NetGuard / NoRoot Firewall untuk blokir per aplikasi di HP yang numpang.</p>
+<p><b>3. Catatan:</b> Throttle presisi 100KB/detik butuh root / router khusus, tidak disarankan untuk HP harian.</p>
+<p><b>4. Tips Telkomsel:</b> Cek kuota *888# / MyTelkomsel, matikan data saat tidur, download video via WiFi saja.</p>
+</div>
+
+</div>
+<script>
+let devices=[{n:'HP Teman 1',j:200,p:80,k:256,st:'AKTIF'},{n:'Laptop',j:300,p:120,k:512,st:'AKTIF'},{n:'HP Keluarga',j:200,p:40,k:100,st:'AKTIF'}];
+let auto=true, total=0;
+function hitung(){let k=+document.getElementById('kuota').value, h=+document.getElementById('hari').value, p=+document.getElementById('pakai').value;
+let jatah=Math.round(k*1024/h); document.getElementById('hasil').innerHTML='<b>Jatah aman harian: '+jatah+' MB</b><br>'+(p>jatah?'<span class="danger">⚠ Hari ini sudah lewat jatah!</span>':'<span class="ok">✔ Masih aman, sisa '+(jatah-p)+' MB</span>');
+document.getElementById('barKuota').style.width=Math.min(100,Math.round(p/jatah*100))+'%'; document.getElementById('barTxt').innerText='Pemakaian hari ini: '+p+' MB dari jatah '+jatah+' MB';}
+function setKeran(v){document.getElementById('keran').value=v; document.getElementById('keranVal').innerText=v+' KB/detik';
+let s=v==0?'⛔ DISTOP':v<=100?'DIKECILKAN - Chat saja':v<=256?'DIKECILKAN - Sosmed ringan':v<=512?'DIKECILKAN - Video 480p':'TERBUKA PENUH';
+document.getElementById('keranStatus').innerText=s; document.getElementById('estimasi').innerHTML='Perkiraan 1 jam: <b>'+Math.round(v*3600/1024)+' MB</b> • Cocok untuk: '+s;}
+function setHot(v){document.getElementById('hotKeran').value=v; document.getElementById('hotVal').innerText=v+' KB/detik';
+document.getElementById('hotStatus').innerText=v==0?'⛔ HOTSPOT MATI':v<=256?'DIKECILKAN':v<=1000?'SEIMBANG':'TERBUKA';}
+function renderDev(){document.getElementById('devices').innerHTML=devices.map((d,i)=>'<div style="border:1px solid #26355a;border-radius:10px;padding:10px;margin-top:8px"><b>'+d.n+'</b> <span class="pill">'+d.st+'</span><div class="muted">Keran: '+d.k+' KB/detik • Pakai: '+d.p+' / '+d.j+' MB</div><input type="range" min="0" max="1000" value="'+d.k+'" oninput="devices['+i+'].k=this.value;renderDev()"><div class="preset"><button onclick="devices['+i+'].k=100;renderDev()">100KB</button><button onclick="devices['+i+'].k=256;renderDev()">256KB</button><button onclick="devices['+i+'].k=512;renderDev()">512KB</button><button onclick="devices['+i+'].st=\'AKTIF\';renderDev()">Buka</button><button onclick="devices['+i+'].st=\'DISTOP\';renderDev()" style="background:#ef4444">STOP</button><button onclick="devices.splice('+i+',1);renderDev()" style="background:#444">Hapus</button></div></div>').join('');}
+function addDev(){let n=document.getElementById('newDev').value||'Perangkat Baru', j=+document.getElementById('newJatah').value||200; devices.push({n,j,p:0,k:256,st:'AKTIF'}); renderDev(); document.getElementById('newDev').value='';}
+function mulaiHot(){document.getElementById('sesiInfo').innerHTML='✅ Sesi hotspot dimulai • Batas '+document.getElementById('batasSesi').value+' MB • Auto-mati '+document.getElementById('timer').value+' menit';}
+function stopHot(){devices.forEach(d=>d.st='DISTOP'); renderDev(); document.getElementById('sesiInfo').innerHTML='⛔ Semua hotspot distop.';}
+function toggleAuto(){auto=!auto; let b=document.getElementById('autoBtn'); b.innerText=auto?'AUTO STOP: AKTIF':'AUTO STOP: NONAKTIF'; b.className=auto?'green':'red';}
+function testAuto(){document.getElementById('autoAlert').style.display='block'; let t=new Date().toLocaleTimeString('id-ID'); document.getElementById('logBody').innerHTML='<tr><td>'+t+'</td><td>HP Teman 1</td><td>Pakai 250MB / 10 menit</td><td><button onclick="clearLog()">Buka Lagi</button></td></tr>'; if(devices[0]) devices[0].st='DISTOP OTOMATIS'; renderDev();}
+function clearLog(){document.getElementById('logBody').innerHTML='<tr><td colspan="4" class="muted">Belum ada log.</td></tr>'; document.getElementById('autoAlert').style.display='none';}
+function catat(){let a=document.getElementById('app').value, j=+document.getElementById('jml').value||0, ty=document.getElementById('jenis').value; total+=j; document.getElementById('riwayat').innerHTML+='<tr><td>'+a+'</td><td>'+ty+'</td><td>'+j+'</td><td><button onclick="this.closest(\'tr\').remove()">x</button></td></tr>'; document.getElementById('totalCatat').innerText=total+' MB';}
+hitung(); setKeran(1000); setHot(512); renderDev();
+</script></body></html>
