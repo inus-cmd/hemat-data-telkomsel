@@ -20,8 +20,8 @@ jobs:
       - name: Install & Build
         run: |
           npm install
-          npx cap add android
-          npx cap sync android
+          npx @capacitor/cli add android
+          npx @capacitor/cli sync android
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
